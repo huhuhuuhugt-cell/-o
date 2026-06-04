@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensaje Encriptado</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0b0b0e;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Pantalla de carga / Consola */
+        #console-container {
+            text-align: left;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .status-line {
+            color: #ff3366;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-right: 2px solid #ff3366;
+            white-space: nowrap;
+            animation: typing 2s steps(40) forwards, blink 0.75s step-end infinite;
+            overflow: hidden;
+        }
+
+        .btn-decrypt {
+            display: none;
+            background: transparent;
+            border: 2px solid #ff3366;
+            color: #ff3366;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 51, 102, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            letter-spacing: 2px;
+        }
+
+        .btn-decrypt:hover {
+            background: #ff3366;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.6);
+        }
+
+        /* Contenedor del Corazón */
+        #heart-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            display: none;
+        }
+
+        .love-text {
+            position: absolute;
+            color: #ff3366;
+            font-weight: bold;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            animation: popIn 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            text-shadow: 0 0 5px rgba(255, 51, 102, 0.8);
+        }
+
+        /* Animaciones */
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent }
+            50% { border-color: #ff3366; }
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0) rotate(10deg);
+            }
+            100% {
+                opacity: 0.9;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="console-container">
+        <div class="status-line">[system] Initializing heart.PROTOCOL_v2.0...</div>
+        <div class="status-line" style="animation-delay: 2s;">> One encrypted package found for you.</div>
+        <button class="btn-decrypt" id="decryptBtn">DECRYPT MESSAGE</button>
+    </div>
+
+    <div id="heart-container" id="heartCanvas"></div>
+
+    <script>
+        const decryptBtn = document.getElementById('decryptBtn');
+        const consoleContainer = document.getElementById('console-container');
+        const heartContainer = document.getElementById('heart-container');
+
+        // Mostrar el botón después de que terminen las "letras de consola"
+        setTimeout(() => {
+            decryptBtn.style.display = "inline-block";
+        }, 3500);
+
+        // Al hacer clic, iniciar la animación del corazón
+        decryptBtn.addEventListener('click', () => {
+            consoleContainer.style.display = 'none';
+            heartContainer.style.display = 'block';
+            createHeart();
+        });
+
+        function createHeart() {
+            // Ecuación matemática del corazón para ubicar los textos
+            // Generamos puntos alrededor de la curva paramétrica del corazón
+            const totalTexts = 350; // Cantidad de letreritos "I love you"
+            
+            for (let i = 0; i < totalTexts; i++) {
+                // Mapear el índice a un ángulo entre 0 y 2*PI
+                const t = (i / totalTexts) * 2 * Math.PI;
+                
+                // Fórmula matemática del corazón (Ecuación paramétrica)
+                // x = 16 * sin^3(t)
+                // y = 13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t)
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                
+                // Ajustar escala y centrar en el contenedor (600x600)
+                const scaleX = 15; 
+                const scaleY = 15;
+                
+                // Invertimos el eje Y porque en las pantallas el 0,0 empieza arriba a la izquierda
+                const posX = 300 + (x * scaleX);
+                const posY = 260 - (y * scaleY);
+
+                // Añadir un factor un poco aleatorio para rellenar el grosor del corazón
+                const offsetX = (Math.random() - 0.5) * 45;
+                const offsetY = (Math.random() - 0.5) * 45;
+
+                // Crear el elemento de texto
+                const span = document.createElement('span');
+                span.className = 'love-text';
+                span.innerText = 'I love you'; // <--- Cambia este texto si quieres
+                
+                // Posicionarlo
+                span.style.left = `${posX + offsetX}px`;
+                span.style.top = `${posY + offsetY}px`;
+                
+                // Retraso aleatorio en la aparición de cada palabra para el efecto visual
+                span.style.animationDelay = `${Math.random() * 2.5}s`;
+
+                heartContainer.appendChild(span);
+            }
+        }
+    </script>
+</body>
+</html>
